@@ -13,6 +13,8 @@
 #' rows duplicated by `layer` and `func` to the latest `start_date`.
 #' @param exclude_list Named list used to exclude rasters, specifying the column
 #' name and levels (used as regex) to exclude (filter) within that column.
+#' @param include_static Logical. Include cube elements with no temporal
+#' component?
 #' @param ... Passed to `envRaster::name_env_tif()`
 #'
 #' @return tibble of raster paths and meta data parsed into columns
@@ -24,14 +26,33 @@ prepare_env <- function(set_list
                         , create_short_desc = TRUE
                         , max_date_only = TRUE
                         , exclude_list = NULL
+                        , include_static = TRUE
                         , ...
                         ) {
 
-  result <- envFunc::name_env_out(set_list
+  dirs <- envFunc::name_env_out(set_list
                                   , base_dir = base_dir
                                   , all_files = FALSE
                                   ) |>
-    dplyr::pull(path) |>
+    dplyr::pull(path)
+
+  if(include_static) {
+
+    static_set_list <- set_list
+
+    static_set_list$grain[grepl("time|temporal", names(static_set_list$grain))] <- "static"
+
+    dirs <- dirs |>
+      c(envFunc::name_env_out(static_set_list
+                              , base_dir = base_dir
+                              , all_files = FALSE
+                              ) |>
+        dplyr::pull(path)
+        )
+
+  }
+
+  result <- dirs |>
     envRaster::name_env_tif(parse = TRUE
                             , ...
                             ) |>

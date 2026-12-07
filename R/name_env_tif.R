@@ -85,7 +85,7 @@ name_env_tif <- function(x
 
     if("character" %in% class(x)) {
 
-      if(isTRUE(dir.exists(x))) {
+      if(isTRUE(all(dir.exists(x)))) {
 
         dir(x
             , full.names = TRUE

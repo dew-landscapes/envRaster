@@ -11,6 +11,7 @@ prepare_env(
   create_short_desc = TRUE,
   max_date_only = TRUE,
   exclude_list = NULL,
+  include_static = TRUE,
   ...
 )
 }
@@ -28,6 +29,9 @@ rows duplicated by \code{layer} and \code{func} to the latest \code{start_date}.
 
 \item{exclude_list}{Named list used to exclude rasters, specifying the column
 name and levels (used as regex) to exclude (filter) within that column.}
+
+\item{include_static}{Logical. Include cube elements with no temporal
+component?}
 
 \item{...}{Passed to \code{envRaster::name_env_tif()}}
 }

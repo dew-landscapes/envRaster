@@ -59,6 +59,7 @@ the result of <code>prepare_env()</code> to the result of <code>make_seasons()``
 <span>  create_short_desc <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  max_date_only <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exclude_list <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  include_static <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -89,6 +90,11 @@ rows duplicated by <code>layer</code> and <code>func</code> to the latest <code>
 <dt id="arg-exclude-list">exclude_list<a class="anchor" aria-label="anchor" href="#arg-exclude-list"></a></dt>
 <dd><p>Named list used to exclude rasters, specifying the column
 name and levels (used as regex) to exclude (filter) within that column.</p></dd>
+
+
+<dt id="arg-include-static">include_static<a class="anchor" aria-label="anchor" href="#arg-include-static"></a></dt>
+<dd><p>Logical. Include cube elements with no temporal
+component?</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

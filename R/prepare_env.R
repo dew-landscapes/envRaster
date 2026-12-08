@@ -66,8 +66,8 @@ prepare_env <- function(set_list
 
       filter_col <- names(named_list)
 
-      df  |>
-        dplyr::filter(! grepl(paste0(named_list, collapse = "|")
+      df |>
+        dplyr::filter(! grepl(paste0(named_list[[filter_col]], collapse = "|")
                               , !!rlang::ensym(filter_col)
                               )
                       )

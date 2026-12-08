@@ -17,6 +17,7 @@
 #' @param out_file Character. Path into which to save the base grid
 #' @param ret Character. If not "path", will return the resulting spatRaster. If
 #'  "path", will return `out_file`. If `out_file` is `NULL` `ret` is "object".
+#' @param force_new Logical. If `out_file` already exists, remake it?
 #' @param ... Passed to `terra::writeRaster()`. Usually datatype = "INT1U" and,
 #' maybe, gdal = c("COMPRESS=NONE")
 #'
@@ -34,6 +35,7 @@
                              , out_file = NULL
                              , values = 1
                              , ret = "object"
+                             , force_new = FALSE
                              , ...
                              ) {
 
@@ -43,6 +45,16 @@
                                     , class(aoi)
                                     , " but class sf required"
                                     )
+
+    if(!is.null(out_file)) {
+
+      if(all(file.exists(out_file), ! force_new)) {
+
+        return(if(ret != "path") terra::rast(out_file) else out_file)
+
+      }
+
+    }
 
     # round extent to km
     aoi_extent <- aoi %>%

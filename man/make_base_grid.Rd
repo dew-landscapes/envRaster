@@ -14,6 +14,7 @@ make_base_grid(
   out_file = NULL,
   values = 1,
   ret = "object",
+  force_new = FALSE,
   ...
 )
 }
@@ -39,6 +40,8 @@ numbers::mLCM(c(1, 2, 3, 4, 5, 10, 20, 30, 50, 90, 100, 500, 1000))}
 
 \item{ret}{Character. If not "path", will return the resulting spatRaster. If
 "path", will return \code{out_file}. If \code{out_file} is \code{NULL} \code{ret} is "object".}
+
+\item{force_new}{Logical. If \code{out_file} already exists, remake it?}
 
 \item{...}{Passed to \code{terra::writeRaster()}. Usually datatype = "INT1U" and,
 maybe, gdal = c("COMPRESS=NONE")}

@@ -84,15 +84,26 @@ prepare_env <- function(set_list
 
   }
 
+  max_year <- suppressWarnings(lubridate::ymd(result$start_date)) |>
+    max(na.rm = TRUE) |>
+    magrittr::add(lubridate::as.period(unique(result$run_time[grepl("P", result$run_time)]))) |>
+    lubridate::year() |>
+    magrittr::subtract(1)
+
   result <- result |>
-    dplyr::mutate(filter_date = lubridate::as_date(start_date))
+    dplyr::mutate(filter_date = suppressWarnings(lubridate::as_date(start_date))
+                  , year = dplyr::if_else(!is.na(suppressWarnings(lubridate::ymd(start_date)))
+                                          , lubridate::year(filter_date + lubridate::as.period(run_time)) - 1
+                                          , max_year
+                                          )
+                  )
 
   if(max_date_only) {
 
     result <- result |>
-      dplyr::group_by(source, collection, layer, func) |>
-      dplyr::filter(filter_date == max(filter_date) | start_date == "static") |>
-      dplyr::ungroup()
+      dplyr::filter(year == max(year)
+                    , .by = c(source, collection, layer, func)
+                    )
 
   }
 

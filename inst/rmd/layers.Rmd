@@ -30,6 +30,24 @@ terra::set.names(thisRas, thisLayer)
 
 use_units <- if(!is.na(thisDatSummary$units)) paste0(" ", unique(thisDatSummary$units)) else ""
 
+# random data------
+random_data <- fs::dir_ls(random_env_path, regexp = "random_env") |>
+  tibble::enframe(name = NULL, value = "path") |>
+  dplyr::mutate(arr = purrr::map(path, arrow::open_dataset)) |>
+  dplyr::mutate(name = purrr::map_chr(arr, \(x) dplyr::pull(x, name))
+                , year = purrr::map_int(arr, \(x) dplyr::pull(x, year))
+                ) |>
+  dplyr::filter(name == thisName) |>
+  dplyr::select(arr) |>
+  dplyr::mutate(arr = purrr::map(arr, \(x) dplyr::collect(x))) |>
+  tidyr::unnest(cols = c(arr)) |>
+  dplyr::select(year, random) |>
+  tidyr::unnest(cols = c(random))
+
+n_random_points <- nrow(random_data)
+n_na_random_points <- sum(is.na(random_data$value))
+per_na_random_points <- round(100 *n_na_random_points / n_random_points, 1)
+
 # extra text ------
 extra_text <- NULL
 
@@ -87,21 +105,30 @@ thisDatSummary |>
 
 <br>
 
-```{r envHist{{thisID}}, fig.cap = paste0("Distribution of values in the ", thisType, " layer `", thisName, "`: ", thisDesc, ". Based on a random sample of ", format(nrow(random_env), big.mark = ","), " points, of which ", format(sum(is.na(random_env[[thisName]])), big.mark = ","), " were `NA` for ", thisName)}
+```{r envHist{{thisID}}, fig.cap = paste0("Distribution of values in the ", thisType, " layer `", thisName, "`: ", thisDesc, ". Based on a random sample of ", format(n_random_points, big.mark = ","), " points, of which ", format(n_na_random_points, big.mark = ","), " were `NA` (", per_na_random_points, "%) for ", thisName)}
 
-hist_data <- random_env |>
-  dplyr::select(all_of(thisName)) |>
-  dplyr::rename(value = 1) |>
-  dplyr::mutate(name = thisName)
-
-ggplot(hist_data, aes(value)) +
-  geom_density() +
-  theme(axis.text.y=element_blank()
-        , axis.ticks.y=element_blank()
-        ) +
-  labs(y = "frequency"
-       , x = thisName
-       )
+if(length(unique(random_data$year)) > 1) {
+  
+  ggplot(random_data, aes(value, year)) +
+    geom_density_ridges() +
+    theme(axis.text.y=element_blank()
+          , axis.ticks.y=element_blank()
+          ) +
+    labs(y = "year"
+         , x = thisName
+         )
+  
+} else {
+  
+   ggplot(random_data, aes(value)) +
+    geom_density() +
+    theme(axis.text.y=element_blank()
+          , axis.ticks.y=element_blank()
+          ) +
+    labs(y = "frequency"
+         , x = thisName
+         )
+}
 
 ```
 
